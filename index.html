@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PORTAL PENGECEKAN NILAI MATEMATIKA (PAK SANDIKA)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .fade-in { animation: fadeIn .3s ease-in-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+<header class="bg-indigo-700 text-white shadow-md">
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:px-6">
+    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">PORTAL PENGECEKAN NILAI MATEMATIKA (PAK SANDIKA)</h1>
+    <p class="text-indigo-200 text-sm mt-1">Cek nilai ulangan, tugas kosong &amp; simulasi target raport</p>
+  </div>
+</header>
+
+<main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:px-6 space-y-6">
+  <div id="alertBox" class="hidden rounded-xl p-4 border text-sm font-medium"></div>
+
+  <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+    <label for="inputNoPeserta" class="block text-sm font-semibold text-slate-700 mb-2">Masukkan Nomor Peserta Ujian</label>
+    <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
+      <input type="text" id="inputNoPeserta" placeholder="Contoh: 2026001" required autocomplete="off"
+        class="flex-grow px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base">
+      <button type="submit" id="btnCari"
+        class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition-colors cursor-pointer">Cek Data Saya</button>
+    </form>
+  </section>
+
+  <div id="studentDashboard" class="hidden space-y-6 fade-in">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Data Peserta Ditemukan</span>
+        <h2 id="displayNama" class="text-xl font-bold text-slate-900 mt-2">-</h2>
+        <p class="text-sm text-slate-500">No. Peserta: <span id="displayNoPeserta" class="font-medium text-slate-700">-</span> &bull; Kelas: <span id="displayKelas" class="font-medium text-slate-700">-</span></p>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center sm:text-right">
+        <p class="text-xs text-slate-500">Status Tugas</p>
+        <p id="displayBadgeTugas" class="text-lg font-bold">-</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex border-b border-slate-200 bg-white rounded-t-2xl px-2 pt-2">
+        <button type="button" id="tabBtnNilai" onclick="switchTab('nilai')" class="flex-1 py-3 px-4 text-sm font-semibold border-b-2 cursor-pointer">1. Nilai Ulangan &amp; Tugas</button>
+        <button type="button" id="tabBtnEstimasi" onclick="switchTab('estimasi')" class="flex-1 py-3 px-4 text-sm font-semibold border-b-2 cursor-pointer">2. Estimasi Raport &amp; Target</button>
+      </div>
+
+      <!-- TAB 1 -->
+      <div id="tabContentNilai" class="bg-white rounded-b-2xl shadow-sm border border-t-0 border-slate-200 p-5 sm:p-6 space-y-6">
+        <div id="containerTugasKosong" class="rounded-xl p-4 border"></div>
+        <div>
+          <h3 class="text-base font-bold text-slate-800 mb-3">Rincian Nilai Ulangan &amp; PSAS</h3>
+          <div id="gridNilaiUlangan" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </div>
+        <div id="sectionTugas">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Rincian Status Tugas</h3>
+          <div id="gridNilaiTugas" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </div>
+        <div class="text-right">
+          <button type="button" onclick="switchTab('estimasi')" class="px-5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold rounded-xl text-sm cursor-pointer">Lanjut Cek Estimasi Raport &rarr;</button>
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div id="tabContentEstimasi" class="hidden bg-white rounded-b-2xl shadow-sm border border-t-0 border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+            <p class="text-xs font-medium text-slate-500 uppercase">Estimasi Nilai Raport Saat Ini</p>
+            <p id="angkaEstimasi" class="text-3xl font-bold text-slate-900 mt-1">-</p>
+            <p id="infoRumus" class="text-xs text-slate-500 mt-2"></p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+            <p class="text-xs font-medium text-slate-500 uppercase">KKM Kelas</p>
+            <p id="angkaKkm" class="text-3xl font-bold text-indigo-600 mt-1">-</p>
+            <p class="text-xs text-slate-500 mt-2">Nilai raport final ditetapkan guru; ini hanya estimasi.</p>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 sm:p-5">
+          <h3 class="text-base font-bold text-indigo-950 mb-1">Simulasi Target Nilai</h3>
+          <p class="text-sm text-indigo-800/80 mb-4">Isi nilai raport semester lalu / target, dan (opsional) perkiraan nilai tugas kosong jika nanti dikerjakan.</p>
+          <form id="targetForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="number" id="inputTargetNilai" min="0" max="100" step="0.1" placeholder="Nilai target (mis. 82)" required
+              class="px-4 py-3 rounded-xl border border-indigo-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="number" id="inputNilaiTugasBaru" min="0" max="100" step="0.1" placeholder="Nilai tugas kosong (mis. 80)"
+              class="px-4 py-3 rounded-xl border border-indigo-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl cursor-pointer">Hitung</button>
+          </form>
+        </div>
+
+        <div id="hasilAnalisisBox" class="hidden rounded-xl p-5 border fade-in"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+  Portal Pengecekan Nilai Matematika (Pak Sandika) &bull; Didukung oleh Google Apps Script
+</footer>
+
+<script>
+const API_URL = 'https://script.google.com/a/macros/guru.sma.belajar.id/s/AKfycby99CXMLRDl4W9GpYv6VjpmmN1dC71212peMC0jrVryHl45HOeI2_52tKOquofr-dSI/exec';
+let D = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Math.round(n * 10) / 10).toString();
+
+function showNotification(msg, type) {
+  const b = $('alertBox');
+  b.className = 'rounded-xl p-4 border text-sm font-medium ' +
+    (type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800');
+  b.textContent = msg;
+}
+const hideNotification = () => $('alertBox').classList.add('hidden');
+
+$('searchForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  hideNotification();
+  const val = $('inputNoPeserta').value.trim();
+  if (!val) return;
+  const btn = $('btnCari');
+  btn.disabled = true; btn.textContent = 'Mengambil Data...';
+  const done = () => { btn.disabled = false; btn.textContent = 'Cek Data Saya'; };
+  fetch(API_URL + '?no=' + encodeURIComponent(val))
+    .then(r => r.json())
+    .then(res => {
+      done();
+      if (!res || !res.success) {
+        $('studentDashboard').classList.add('hidden');
+        showNotification(res ? res.message : 'Tidak ada respons dari server.', 'error');
+        return;
+      }
+      D = res.data;
+      render();
+    })
+    .catch(err => { done(); showNotification('Gagal terhubung ke server: ' + err.message, 'error'); });
+});
+
+// Rumus sama dengan server: rata-rata per kategori, dibobot, bobot dinormalisasi
+function hitung(uh, tg, ps, w) {
+  const avg = a => a.reduce((s, v) => s + (v === null ? 0 : v), 0) / a.length;
+  const parts = [];
+  if (uh.length) parts.push([avg(uh), w.bobotUH]);
+  if (tg.length) parts.push([avg(tg), w.bobotTugas]);
+  if (ps.length) parts.push([avg(ps), w.bobotPSAS]);
+  const tb = parts.reduce((s, p) => s + p[1], 0);
+  return (!parts.length || tb <= 0) ? null : parts.reduce((s, p) => s + p[0] * p[1], 0) / tb;
+}
+const komp = () => ({
+  uh: D.ulangan.filter(x => x.nama !== 'Nilai PSAS').map(x => x.nilai),
+  ps: D.ulangan.filter(x => x.nama === 'Nilai PSAS').map(x => x.nilai),
+  tg: D.tugas.map(x => x.nilai)
+});
+
+function render() {
+  $('studentDashboard').classList.remove('hidden');
+  $('hasilAnalisisBox').classList.add('hidden');
+  $('inputTargetNilai').value = ''; $('inputNilaiTugasBaru').value = '';
+  $('displayNama').textContent = D.nama;
+  $('displayNoPeserta').textContent = D.noPeserta;
+  $('displayKelas').textContent = D.kelas;
+
+  const kosong = D.tugas.filter(t => t.nilai === null);
+  const badge = $('displayBadgeTugas'), box = $('containerTugasKosong');
+  if (D.tugas.length === 0) {
+    badge.textContent = 'Belum ada tugas'; badge.className = 'text-lg font-bold text-slate-500';
+    box.className = 'rounded-xl p-4 border bg-slate-50 border-slate-200 text-slate-700 text-sm';
+    box.textContent = 'Belum ada tugas yang dinilai untuk kelasmu.';
+    $('sectionTugas').classList.add('hidden');
+  } else {
+    $('sectionTugas').classList.remove('hidden');
+    if (kosong.length) {
+      const nama = kosong.map(t => esc(t.nama)).join(', ');
+      badge.textContent = kosong.length + ' Tugas Kosong'; badge.className = 'text-lg font-bold text-rose-600';
+      box.className = 'rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-900 text-sm';
+      box.innerHTML = '<strong>Perhatian!</strong> Tugas kosong: <strong>' + nama + '</strong>. Segera <strong>hubungi Pak Sandika</strong> untuk konfirmasi / pengumpulan agar nilai raport tidak turun.';
+    } else {
+      badge.textContent = 'Semua Tugas Lengkap'; badge.className = 'text-lg font-bold text-emerald-600';
+      box.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 text-sm';
+      box.textContent = 'Semua tugas yang ada di kelasmu sudah memiliki nilai. Pertahankan!';
+    }
+  }
+
+  $('gridNilaiUlangan').innerHTML = D.ulangan.length ? D.ulangan.map(it => {
+    const k = it.nilai === null;
+    return '<div class="p-4 rounded-xl border ' + (k ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-slate-50') + '">' +
+      '<p class="text-xs font-semibold text-slate-500">' + esc(it.nama) + '</p>' +
+      '<p class="text-2xl font-bold mt-1.5 ' + (k ? 'text-amber-600 text-base' : 'text-slate-800') + '">' + (k ? 'Belum ada nilai' : esc(it.nilai)) + '</p></div>';
+  }).join('') : '<p class="text-sm text-slate-500">Belum ada nilai ulangan.</p>';
+
+  $('gridNilaiTugas').innerHTML = D.tugas.map(it => {
+    const k = it.nilai === null;
+    return '<div class="p-4 rounded-xl border flex flex-col justify-between ' + (k ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-slate-50') + '">' +
+      '<div><div class="flex justify-between items-center"><p class="text-xs font-semibold ' + (k ? 'text-rose-700' : 'text-slate-500') + '">' + esc(it.nama) + '</p>' +
+      (k ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-rose-200 text-rose-800 rounded">Kosong</span>'
+         : '<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">Lengkap</span>') + '</div>' +
+      '<p class="text-2xl font-bold mt-1.5 ' + (k ? 'text-rose-600 text-base' : 'text-slate-800') + '">' + (k ? 'Kosong' : esc(it.nilai)) + '</p></div>' +
+      '<p class="text-xs mt-2.5 pt-2 border-t ' + (k ? 'border-rose-200 text-rose-700 font-medium' : 'border-slate-200 text-slate-500') + '">' +
+      (k ? 'Nilai tugas kosong. Segera hubungi gurunya.' : 'Nilai tugas sudah masuk.') + '</p></div>';
+  }).join('');
+
+  const w = D.bobot;
+  $('angkaEstimasi').textContent = D.raport === null ? '-' : fmt(D.raport);
+  $('angkaKkm').textContent = w.kkm;
+  $('infoRumus').textContent = 'Bobot kelas: UH ' + w.bobotUH + ' • Tugas ' + w.bobotTugas + ' • PSAS ' + w.bobotPSAS + '. Tugas kosong dihitung 0.';
+  switchTab('nilai');
+}
+
+function switchTab(t) {
+  const on = 'flex-1 py-3 px-4 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 cursor-pointer';
+  const off = 'flex-1 py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 cursor-pointer';
+  $('tabBtnNilai').className = t === 'nilai' ? on : off;
+  $('tabBtnEstimasi').className = t === 'nilai' ? off : on;
+  $('tabContentNilai').classList.toggle('hidden', t !== 'nilai');
+  $('tabContentEstimasi').classList.toggle('hidden', t === 'nilai');
+}
+
+$('targetForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!D) return;
+  const target = parseFloat($('inputTargetNilai').value);
+  if (isNaN(target)) return;
+  const baru = parseFloat($('inputNilaiTugasBaru').value);
+  const k = komp(), w = D.bobot;
+  const now = hitung(k.uh, k.tg, k.ps, w);
+  if (now === null) { showNotification('Belum ada nilai yang bisa dihitung.', 'error'); return; }
+  const kosong = D.tugas.filter(t => t.nilai === null);
+  const hasBaru = kosong.length > 0 && !isNaN(baru);
+  const potensi = hasBaru ? hitung(k.uh, k.tg.map(v => v === null ? baru : v), k.ps, w) : null;
+  const acuan = potensi !== null ? potensi : now;
+  const selisih = acuan - target;
+  const ok = selisih >= 0;
+
+  const box = $('hasilAnalisisBox');
+  box.className = 'rounded-xl p-5 border space-y-2 fade-in ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900');
+  let h = '<h4 class="font-bold text-base">' + (ok ? 'Estimasi memenuhi target' : 'Estimasi masih di bawah target') + '</h4>' +
+    '<p class="text-sm">Estimasi saat ini: <strong>' + fmt(now) + '</strong> &bull; Target: <strong>' + fmt(target) + '</strong>' +
+    (potensi !== null ? ' &bull; Jika tugas kosong dapat ' + fmt(baru) + ': <strong>' + fmt(potensi) + '</strong>' : '') + '</p>' +
+    '<p class="text-sm">Selisih: <strong>' + (ok ? '+' : '') + fmt(selisih) + ' poin</strong>.</p>';
+  if (kosong.length) h += '<p class="text-sm">Tugas kosong: <strong>' + kosong.map(t => esc(t.nama)).join(', ') + '</strong>. ' +
+    (ok ? 'Mengerjakannya bisa menaikkan nilaimu.' : 'Kerjakan dan kumpulkan ke Pak Sandika untuk menaikkan nilaimu.') + '</p>';
+  if (!ok) h += '<p class="text-sm">Jika masih kurang, tanyakan ke Pak Sandika soal perbaikan/remedial.</p>';
+  box.innerHTML = h;
+});
+</script>
+</body>
+</html>
